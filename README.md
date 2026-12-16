@@ -180,11 +180,13 @@ docker compose down -v         # Arrêter et supprimer les données de la base
 
 - Front : http://localhost:8080
 - API : http://localhost:3000/api
+- Adminer : http://localhost:8081 (système **PostgreSQL**, serveur `db`, utilisateur `biblio`, mot de passe `biblio`, base `bibliotheque`)
 
 | Service | Image | Rôle |
 |---|---|---|
 | `db` | PostgreSQL 17 | Base de données (données conservées dans le volume `db-data`) |
 | `api` | Node 22 (build multi-étapes) | Applique les migrations Prisma puis lance l'API NestJS |
+| `adminer` | Adminer | Interface web pour consulter et modifier la base |
 | `web` | nginx | Sert le front compilé et redirige `/api` vers le service `api` |
 
 Fichiers : `docker-compose.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, `apps/web/nginx.conf`, `.dockerignore`.
