@@ -1,0 +1,65 @@
+// Schéma de la base de données — Bibliothèque
+// Doc : https://pris.ly/d/prisma-schema
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Genre {
+  roman
+  bd
+  science
+  histoire
+  jeunesse
+  autre
+}
+
+model Book {
+  id            String   @id @default(uuid())
+  title         String
+  author        String
+  genre         Genre
+  publishedYear Int
+  isbn          String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  loans Loan[]
+
+  @@index([title])
+  @@index([author])
+}
+
+model Member {
+  id        String   @id @default(uuid())
+  firstName String
+  lastName  String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  loans Loan[]
+}
+
+// Le statut (en_cours / rendu / en_retard) n'est pas stocké :
+// il est calculé à partir de returnedAt et dueDate.
+model Loan {
+  id         String    @id @default(uuid())
+  borrowedAt DateTime  @default(now())
+  dueDate    DateTime
+  returnedAt DateTime?
+
+  bookId   String
+  book     Book   @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([bookId])
+  @@index([memberId])
+}

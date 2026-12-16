@@ -1,0 +1,127 @@
+// Types partagés entre le front (apps/web) et le back (apps/api).
+// Import uniquement avec `import type { ... } from '@projet/shared'`.
+// Les dates sont des chaînes ISO 8601 (ex. "2026-12-16T10:00:00.000Z"),
+// car c'est ce qui transite en JSON entre l'API et le front.
+
+// ─── Utilitaires ──────────────────────────────────────────────
+
+/** Date au format ISO 8601. */
+export type IsoDate = string;
+
+/** Identifiant unique (UUID). */
+export type Id = string;
+
+// ─── Livres ───────────────────────────────────────────────────
+
+export type Genre = 'roman' | 'bd' | 'science' | 'histoire' | 'jeunesse' | 'autre';
+
+export interface Book {
+  id: Id;
+  title: string;
+  author: string;
+  genre: Genre;
+  publishedYear: number;
+  isbn?: string;
+}
+
+/** Livre enrichi de sa disponibilité (renvoyé par GET /books). */
+export interface BookWithAvailability extends Book {
+  available: boolean;
+}
+
+export type CreateBookDto = Omit<Book, 'id'>;
+export type UpdateBookDto = Partial<CreateBookDto>;
+
+export interface BookFilters {
+  search?: string;
+  genre?: Genre;
+  available?: boolean;
+}
+
+// ─── Membres ──────────────────────────────────────────────────
+
+export interface Member {
+  id: Id;
+  firstName: string;
+  lastName: string;
+  email: string;
+  createdAt: IsoDate;
+}
+
+export type CreateMemberDto = Omit<Member, 'id' | 'createdAt'>;
+export type UpdateMemberDto = Partial<CreateMemberDto>;
+
+/** Membre avec son historique d'emprunts (renvoyé par GET /members/:id). */
+export interface MemberWithLoans extends Member {
+  loans: LoanWithBook[];
+}
+
+// ─── Emprunts ─────────────────────────────────────────────────
+
+export type LoanStatus = 'en_cours' | 'rendu' | 'en_retard';
+
+interface LoanBase {
+  id: Id;
+  bookId: Id;
+  memberId: Id;
+  borrowedAt: IsoDate;
+  dueDate: IsoDate;
+}
+
+/** Emprunt en cours ou en retard : pas encore de date de retour. */
+export interface ActiveLoan extends LoanBase {
+  status: 'en_cours' | 'en_retard';
+  returnedAt?: never;
+}
+
+/** Emprunt terminé : la date de retour est obligatoire. */
+export interface ReturnedLoan extends LoanBase {
+  status: 'rendu';
+  returnedAt: IsoDate;
+}
+
+/** Union discriminée sur `status` : TS sait si `returnedAt` existe. */
+export type Loan = ActiveLoan | ReturnedLoan;
+
+/** Emprunt avec le livre associé. */
+export type LoanWithBook = Loan & { book: Book };
+
+/** Emprunt avec le livre et le membre associés (renvoyé par GET /loans). */
+export type LoanWithDetails = LoanWithBook & { member: Member };
+
+export interface CreateLoanDto {
+  bookId: Id;
+  memberId: Id;
+}
+
+export interface LoanFilters {
+  status?: LoanStatus;
+  memberId?: Id;
+}
+
+// ─── Erreurs métier ───────────────────────────────────────────
+
+export type ApiErrorCode =
+  | 'BOOK_NOT_FOUND'
+  | 'MEMBER_NOT_FOUND'
+  | 'LOAN_NOT_FOUND'
+  | 'BOOK_ALREADY_BORROWED'
+  | 'MAX_LOANS_REACHED'
+  | 'MEMBER_HAS_OVERDUE_LOAN'
+  | 'LOAN_ALREADY_RETURNED'
+  | 'HAS_ACTIVE_LOAN';
+
+export interface ApiError {
+  statusCode: number;
+  code: ApiErrorCode;
+  message: string;
+}
+
+// ─── Santé de l'API ───────────────────────────────────────────
+
+export interface HealthResponse {
+  status: 'ok';
+  message: string;
+  database: 'ok' | 'error';
+  timestamp: IsoDate;
+}

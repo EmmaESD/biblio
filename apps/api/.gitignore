@@ -1,0 +1,6 @@
+node_modules
+# Variables d'environnement (voir .env.example)
+.env
+
+# Client Prisma généré (npx prisma generate)
+/src/generated/prisma
