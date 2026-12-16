@@ -51,6 +51,16 @@ export interface Member {
 export type CreateMemberDto = Omit<Member, 'id' | 'createdAt'>;
 export type UpdateMemberDto = Partial<CreateMemberDto>;
 
+export interface MemberFilters {
+  search?: string;
+}
+
+/** Membre avec le nombre de ses emprunts en cours (renvoyé par GET /members). */
+export interface MemberWithLoanCount extends Member {
+  activeLoanCount: number;
+  overdueLoanCount: number;
+}
+
 /** Membre avec son historique d'emprunts (renvoyé par GET /members/:id). */
 export interface MemberWithLoans extends Member {
   loans: LoanWithBook[];
@@ -103,7 +113,9 @@ export interface LoanFilters {
 
 export type ApiErrorCode =
   | 'BOOK_NOT_FOUND'
+  | 'ISBN_ALREADY_EXISTS'
   | 'MEMBER_NOT_FOUND'
+  | 'EMAIL_ALREADY_EXISTS'
   | 'LOAN_NOT_FOUND'
   | 'BOOK_ALREADY_BORROWED'
   | 'MAX_LOANS_REACHED'
