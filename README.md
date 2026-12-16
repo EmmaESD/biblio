@@ -96,7 +96,7 @@ Toutes les routes sont préfixées par `/api`.
 
 | Partie | Technologies |
 |---|---|
-| Front | React 19, Vite, TypeScript |
+| Front | React 19, Vite, TypeScript, Tailwind CSS 4 |
 | Back | NestJS 11, TypeScript |
 | Base de données | PostgreSQL 17, Prisma 7 (ORM) |
 | Types partagés | Package `@projet/shared` |
