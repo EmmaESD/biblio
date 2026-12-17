@@ -8,6 +8,23 @@ import type {
 } from '@projet/shared'
 import { request } from './client'
 
+/**
+ * Sérialise les filtres de livres en chaîne de requête.
+ *
+ * @param filters - Filtres à sérialiser.
+ * @returns `''` si aucun filtre n'est actif, sinon `?clé=valeur&…` (valeurs encodées).
+ *
+ * @remarks
+ * `search` et `genre` vides sont omis. `available: false` est en revanche
+ * **conservé** (`?available=false`) : il signifie « livres empruntés », ce qui
+ * est différent de « pas de filtre ».
+ *
+ * @example
+ * ```ts
+ * toQueryString({ search: 'hugo', available: false }) // '?search=hugo&available=false'
+ * toQueryString({ search: '' })                       // ''
+ * ```
+ */
 function toQueryString(filters: BookFilters): string {
   const params = new URLSearchParams()
   if (filters.search) params.set('search', filters.search)

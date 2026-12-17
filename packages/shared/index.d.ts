@@ -90,7 +90,21 @@ export interface ReturnedLoan extends LoanBase {
   returnedAt: IsoDate;
 }
 
-/** Union discriminée sur `status` : TS sait si `returnedAt` existe. */
+/**
+ * Emprunt : union discriminée sur `status`.
+ *
+ * @remarks
+ * Le statut n'est pas stocké en base, il est calculé par l'API à chaque lecture
+ * (voir `toLoan` côté API) : un même emprunt peut passer de `'en_cours'` à
+ * `'en_retard'` entre deux appels sans aucune écriture.
+ *
+ * @example
+ * ```ts
+ * if (loan.status === 'rendu') {
+ *   formatDate(loan.returnedAt); // OK : TS sait que returnedAt existe
+ * }
+ * ```
+ */
 export type Loan = ActiveLoan | ReturnedLoan;
 
 /** Emprunt avec le livre associé. */
@@ -123,6 +137,14 @@ export type ApiErrorCode =
   | 'LOAN_ALREADY_RETURNED'
   | 'HAS_ACTIVE_LOAN';
 
+/**
+ * Corps JSON d'une erreur **métier** renvoyée par l'API (404, 409…).
+ *
+ * @remarks
+ * Les erreurs de validation (400) renvoyées par le `ValidationPipe` de Nest
+ * n'ont **pas** cette forme : elles ont `message: string[]` et pas de `code`.
+ * Le front doit gérer les deux (voir `request` dans apps/web/src/api/client.ts).
+ */
 export interface ApiError {
   statusCode: number;
   code: ApiErrorCode;
