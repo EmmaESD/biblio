@@ -1,7 +1,10 @@
 {
   "name": "projet-ts",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "concurrently -n api,web -c blue,magenta \"npm run start:dev -w @projet/api\" \"npm run dev -w @projet/web\"",
     "dev:api": "npm run start:dev -w @projet/api",
@@ -9,6 +12,7 @@
     "build": "npm run build -w @projet/api && npm run build -w @projet/web"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "concurrently": "^9.2.0"
   }
 }
